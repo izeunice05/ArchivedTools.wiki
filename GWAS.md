@@ -116,27 +116,26 @@ plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snp
 ```
 #### c. Create Manhattan plots (in R)
 
-You can export your logistic regression results to your local drive. We are going to make plot the results using r-package called 'qqman' (https://r-graph-gallery.com/101_Manhattan_plot.html).
+You can export your logistic regression results to your local drive. We are going to plot the results using r-package called 'qqman' (https://r-graph-gallery.com/101_Manhattan_plot.html).
 
 ```
-
+# install and load the package
 install.packages("qqman")
 library(qqman)
 
+
+# define the local directory where you transferred GWAS results
 setwd("C:/Users/izeun/Documents/usc/research_project/mec_cohort/data/mec_genetics/gwas_dietscore_unhealthy")
 
 files <- list.files(pattern=".txt")
-## read data using loop
 gwasResults <- NULL
 for (f in files) {
   dat <- read.table(f, header=T, sep="\t", na.strings="")
   gwasResults <- rbind(gwasResults, dat)
 }
 
-
-Make the Manhattan plot on the gwasResults dataset (make sure that your data headers have the correct names)
+# Manhattan plot (make sure that your data headers (variable names) have the correct names)
 manhattan(gwasResults, chr="CHR", bp="BP", snp="SNP", p="P" )
 
-Make QQ plot
-
+# Generate QQ plot
 qq(gwasResults$P)
