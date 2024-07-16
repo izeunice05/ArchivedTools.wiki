@@ -45,9 +45,9 @@ $PLINK --vcf chr1.vcf.gz --make-bed --out output_directory/chr1
 
 ```
 
-Let's perform quality control of genotype data. For the purpose of learning, let's conduct QC on chromosome 22 for now. When you run each QC step which is built upon the previous step, take a look at the log information generated. 
+Let's perform quality control of genotype data. For the purpose of learning, let's conduct QC on chromosome 22 for now. Genotype QC parameters shown below table can be changed depending on your project.
 
-* Genotype QC parameters (you can change these parameters)
+
 * Assembly: GRCh38.p13
 
 |  QC Order     |       QC parameters     |                             Description/Note                   |
