@@ -1,20 +1,17 @@
 # Genome-Wide Association Studies (GWAS) Pipeline
 
  ### Part I. Preprocessing of genotype and phenotype data
- #### a. Quality Control of genotype data (including array, sequenced, imputed data)
- #### b. Select covariates and combine them with phenotype, PCs (or global ancestry)
-
- ### Part II. Association test and downstream analalysis
- #### c. Conduct GWAS for common variants
- d. CODA: compute effective number of tests
- e. Create Manhattan plots
-
-
-This is a GWAS excercise/tutorial example code using Taiwan Biobank
-
+ #### a. Quality control of genotype data (array, sequenced, imputed data)
 | Command   |    Description         |
 |---------  |------------------------|
-| --geno    | missingness per marker |
+| --geno    | |
+| --mind    ||
+| --maf    |  |
+| --hwe    |  |
+| --genome    | |
+| --snps-only    |  |
+| --extract    |  |
+| --recode A    |  |
 
 
 ```
@@ -35,8 +32,17 @@ plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.gen
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --recode A --out /project/elee4754_1222/gwas_mec/qc_imputed_data/recode_megagda_allchr.snps
 ```
 
+
+ #### b. Select covariates and combine them with phenotype, PCs (or global ancestry)
+
+ ### Part II. Association test and downstream analalysis
+ #### c. Conduct GWAS for common variants
+
 # Plink logistic
 ```
 cd /project/elee4754_1222/gwas_mec
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --logistic --pheno pheno_anyT2D_nh_all.txt --covar covariates_anyT2D_nh_all.txt --allow-no-sex --ci 0.95 --out /project/elee4754_1222/gwas_mec/gwas_T2D/gwas.t2d.snps
 ```
+ d. CODA: compute effective number of tests
+ e. Create Manhattan plots
+
