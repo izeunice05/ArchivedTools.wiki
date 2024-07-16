@@ -3,6 +3,11 @@
 Author: Eunice Lee
 
  ### Part I. Preprocessing of genotype and phenotype data
+
+* Genotype: Taiwan Biobank {data directory}
+* Phenotype: Type 2 Diabetes (binary outcome) {data directory}
+* Covariates: age, sex, first 10 principle components {data directory}
+
  #### a. Quality control of genotype data (array, sequenced, imputed data)
 
 We are going to preprocess or quality control the genotype data using plink commands. Table below shows the usage of plink commands to filter variants and individuals.
@@ -21,14 +26,8 @@ We are going to preprocess or quality control the genotype data using plink comm
 
 For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below.
 
-First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use Taiwan Biobank data. You can use your genotype data in either VCF or plink format. We are using plink data format in this tutorial.
+First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use genotype data in plink format.
 
-* Genotype: Taiwan Biobank {data directory}
-* Phenotype: Type 2 Diabetes (binary outcome) {data directory}
-* Covariates: age, sex, first 10 principle components {data directory}
-
-* Define directories
-cd {your_data_directory}
 
 ```
 cd /project/elee4754_1222/gwas_mec/NH/merged/plink_format
