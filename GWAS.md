@@ -4,6 +4,8 @@ Author: Eunice Lee
 
  ### Part I. Preprocessing of genotype and phenotype data
 
+For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below.
+
 * Genotype: Taiwan Biobank {data directory}
 * Phenotype: Type 2 Diabetes (binary outcome) {data directory}
 * Covariates: age, sex, first 10 principle components {data directory}
@@ -24,7 +26,7 @@ We are going to preprocess or quality control the genotype data using plink comm
 |  --extract   |                          |
 |  --recode A  |                          |
 
-For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below.
+
 
 First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use genotype data in plink format.
 
