@@ -15,15 +15,21 @@ Authors: Eunice Lee
 |  --extract   |                          |
 |  --recode A  |                          |
 
-For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below in different programming languages.
+For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below.
 
-First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use Taiwan Biobank. You can use your genotype data in either VCF or plink format. We are using plink format in this tutorial.
+First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use Taiwan Biobank data. You can use your genotype data in either VCF or plink format. We are using plink data format in this tutorial.
+
+Genotype: Taiwan Biobank
+Phenotype: Type 2 Diabetes 
+Covariates: age, sex, first 10 principle components
+
+cd {your_data_directory}
 
 ```
 cd /project/elee4754_1222/gwas_mec/NH/merged/plink_format
 ```
 
-If your data is in vcf format, you can convert VCF to plink format. You can find more information regarding submitting a slurm job converting all autosome VCF to plink format (bed/bim/fam files) under Slurm.
+If your data is in vcf format, you can convert VCF to plink format. You can find more information regarding submitting a slurm job converting all autosome VCFs to plink format (bed/bim/fam files) under Slurm wiki.
 
 ```
 module load bcftools
