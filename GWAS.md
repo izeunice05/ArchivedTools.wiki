@@ -19,11 +19,11 @@ For this pipeline, it is expected that you are able to open up the terminal (lin
 
 First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use Taiwan Biobank data. You can use your genotype data in either VCF or plink format. We are using plink data format in this tutorial.
 
-Genotype: Taiwan Biobank {data directory}
-Phenotype: Type 2 Diabetes (binary outcome) {data directory}
-Covariates: age, sex, first 10 principle components {data directory}
+* Genotype: Taiwan Biobank {data directory}
+* Phenotype: Type 2 Diabetes (binary outcome) {data directory}
+* Covariates: age, sex, first 10 principle components {data directory}
 
-
+* Define directories
 cd {your_data_directory}
 
 ```
@@ -76,7 +76,7 @@ for i in {1..22};do plink --bfile megagda.chr$i --geno 0.05 --mac 1 --mind 0.05 
 This is the summary of your QC results (you can go back to your QC logs and make a comparison.
 
 
-Summary of SNPs
+* Summary of SNPs
 
 |  Command      |        Removed       |        Remaining     |
 |---------------|----------------------|----------------------|
@@ -88,7 +88,7 @@ Summary of SNPs
 |    Total      |                      |                      |
 
 
-Summary of Individuals
+* Summary of Individuals
 
 |      Command      |        Removed       |        Remaining                |
 |-------------------|----------------------|---------------------------------|
@@ -103,7 +103,7 @@ Summary of Individuals
  ### Part II. Association tests
  #### b. Conduct GWAS for common variants
 
-We are going to conduct genome-wide association tests for a binary phenotype in using plink. Save your results in a separate directory or file.
+We are going to conduct genome-wide association tests for a binary phenotype adjusted for covariates using plink. Save your results in a separate directory or file.
 
 ```
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --logistic --pheno pheno_anyT2D_nh_all.txt --covar covariates_anyT2D_nh_all.txt --allow-no-sex --ci 0.95 --out /project/elee4754_1222/gwas_mec/gwas_T2D/gwas.t2d.snps
