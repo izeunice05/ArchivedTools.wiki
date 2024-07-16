@@ -13,39 +13,42 @@
 |  --extract   |                          |
 |  --recode A  |                          |
 
-For this pipeline, it is expected that you are able to open the terminal in linux environment and execute the codes below in different programming languages.
+For this pipeline, it is expected that you are able to open up the terminal (linux environment) and execute the codes below in different programming languages.
 
-First, let's set the directory of where your genotype data is store. For this tutorial, we are going to use Taiwan Biobank data in plink format.
+First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use Taiwan Biobank. You can use your genotype data in either VCF or plink format. We are using plink format in this tutorial.
 
 ```
 cd /project/elee4754_1222/gwas_mec/NH/merged/plink_format
 ```
 
-If your data is in vcf format, these are the example script that can be used to convert VCF to plink format.
+If your data is in vcf format, you can convert VCF to plink format. You can find more information regarding submitting a slurm job converting all autosome VCF to plink format (bed/bim/fam files) under Slurm.
 
 ```
 module load bcftools
-
-MEM=9900
 PLINK=/project/chia657_28/programs/plink/plink1.90/plink
-VCF=/project/elee4754_1222/nh_imputed_data/merged_meta_imputed_vcfs/merged.megaandgda.meta.imputed.chr$SLURM_ARRAY_TASK_ID.vcf.gz
-OUTPUTDIR=/project/elee4754_1222/gwas_mec/NH/merged/plink_format
-PLINKOUTPUTPREFIX=megagda.chr$SLURM_ARRAY_TASK_ID
 
-$PLINK --vcf "$VCF" --make-bed --out $OUTPUTDIR/"$PLINKOUTPUTPREFIX" --memory $MEM
+$PLINK --vcf chr1.vcf.gz --make-bed --out output_directory/chr1
 
 ```
 
-Let's perform quality control of genotype data.
+Let's perform quality control of genotype data. For the purpose of learning, let's conduct QC on chromosome 22 first. When you run each QC step, take a look at the log information generated.
 
 ```
-plink --bfile megagda_allchr --geno 0.05 --mac 1 --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.geno
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.geno --mind 0.05 --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.mind
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.mind --maf 0.01 --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.maf
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.maf --hwe 0.0001 --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchrhwe
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.hwe --genome --min 0.025 --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.genome
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.genome --snps-only --make-bed --out /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps 
-plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --recode A --out /project/elee4754_1222/gwas_mec/qc_imputed_data/recode_megagda_allchr.snps
+plink --bfile chr22 --geno 0.05 --mac 1 --make-bed --out chr22_geno
+plink --bfile chr22_geno --mind 0.05 --make-bed --out chr22_mind
+plink --bfile chr22_mind --maf 0.01 --make-bed --out chr22_maf
+plink --bfile chr22_maf --hwe 0.0001 --make-bed --out chr22_hwe
+plink --bfile chr22_hwe --genome --min 0.025 --make-bed --out chr22_genome
+plink --bfile chr22_genome --snps-only --make-bed --out chr22_no_indel 
+plink --bfile chr22_no_indel --recode A --out chr22_no_indel_recode # this is for the analysis outside of plink later
+
+```
+
+Let's perform quality control for all autosomes (chr1 to chr22).
+
+```
+for i in {1..22};do plink --bfile megagda.chr$i --geno 0.05 --mac 1 --mind 0.05 --maf 0.01 --hwe 0.0001 --genome --min 0.025 --snps-only --make-bed --out qced.megagda.chr$i; done
+
 ```
 
 
