@@ -4,6 +4,10 @@ Author: Eunice Lee
 
  ### Part I. Preprocessing of genotype and phenotype data
  #### a. Quality control of genotype data (array, sequenced, imputed data)
+
+We are going to preprocess or quality control the genotype data using plink commands. Table below shows the usage of plink commands to filter variants and individuals.
+
+
 |  Command     |       Description        |
 |--------------|--------------------------|
 |  --geno      |                          |
