@@ -1,5 +1,7 @@
 # Genome-Wide Association Studies (GWAS) Pipeline
 
+Authors: Eunice Lee
+
  ### Part I. Preprocessing of genotype and phenotype data
  #### a. Quality control of genotype data (array, sequenced, imputed data)
 |  Command     |       Description        |
