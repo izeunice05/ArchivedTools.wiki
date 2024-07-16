@@ -1,1 +1,1 @@
-genotype imputaiton
+# Genotype Imputation
