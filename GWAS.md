@@ -28,7 +28,7 @@ We are going to preprocess or quality control the genotype data using plink comm
 
 
 
-First, let's set the directory of where your genotype data is stored. For this tutorial, we are going to use genotype data in plink format.
+Set the directory of where your genotype data is stored. For this tutorial/pipeline, we are going to use genotype data in plink format.
 
 
 ```
