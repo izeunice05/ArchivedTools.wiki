@@ -13,15 +13,15 @@
 |  --extract   |                          |
 |  --recode A  |                          |
 
-For this pipeline, it is expected that you are able to open the terminal and execute the codes below in different programming languages.
+For this pipeline, it is expected that you are able to open the terminal in linux environment and execute the codes below in different programming languages.
 
-First, set the directory of where your genotype data is store. For this tutorial, we are going to use Taiwan Biobank data in plink format.
+First, let's set the directory of where your genotype data is store. For this tutorial, we are going to use Taiwan Biobank data in plink format.
 
 ```
-cd /project/elee4754_1222/gwas_mec/NH/merged/plink_format\
+cd /project/elee4754_1222/gwas_mec/NH/merged/plink_format
 ```
 
-If your data is in vcf format, these are the example script that can be used to convert VCF to plink format. More information or examples can be found under xxx.
+If your data is in vcf format, these are the example script that can be used to convert VCF to plink format.
 
 ```
 module load bcftools
@@ -54,11 +54,13 @@ plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snp
  ### Part II. Association test and downstream analalysis
  #### c. Conduct GWAS for common variants
 
-# Plink logistic
+# Plink logistic for binary phenotype 
 ```
 cd /project/elee4754_1222/gwas_mec
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --logistic --pheno pheno_anyT2D_nh_all.txt --covar covariates_anyT2D_nh_all.txt --allow-no-sex --ci 0.95 --out /project/elee4754_1222/gwas_mec/gwas_T2D/gwas.t2d.snps
 ```
- d. CODA: compute effective number of tests
- e. Create Manhattan plots
+####d. Create Manhattan plots 
+
+####e. CODA: compute effective number of tests
+
 
