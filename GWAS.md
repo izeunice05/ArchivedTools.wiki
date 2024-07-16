@@ -60,8 +60,8 @@ We are going to conduct genome-wide association tests for a binary phenotype in 
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --logistic --pheno pheno_anyT2D_nh_all.txt --covar covariates_anyT2D_nh_all.txt --allow-no-sex --ci 0.95 --out /project/elee4754_1222/gwas_mec/gwas_T2D/gwas.t2d.snps
 
 ```
-####d. Create Manhattan plots 
+#### d. Create Manhattan plots 
 
-####e. CODA: compute effective number of tests
+#### e. CODA: compute effective number of tests
 
 
