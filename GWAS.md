@@ -54,10 +54,11 @@ plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snp
  ### Part II. Association test and downstream analalysis
  #### c. Conduct GWAS for common variants
 
-# Plink logistic for binary phenotype 
+We are going to conduct genome-wide association tests for a binary phenotype in plink. 
+
 ```
-cd /project/elee4754_1222/gwas_mec
 plink --bfile /project/elee4754_1222/gwas_mec/qc_imputed_data/megagda_allchr.snps --logistic --pheno pheno_anyT2D_nh_all.txt --covar covariates_anyT2D_nh_all.txt --allow-no-sex --ci 0.95 --out /project/elee4754_1222/gwas_mec/gwas_T2D/gwas.t2d.snps
+
 ```
 ####d. Create Manhattan plots 
 
