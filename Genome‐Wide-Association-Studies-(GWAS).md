@@ -1,4 +1,7 @@
-# Genome-Wide Association Studies (GWAS) Pipeline
+Description: GWAS
+
+
+
 
 Author: Eunice Lee
 
