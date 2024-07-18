@@ -20,14 +20,14 @@ We are going to preprocess or quality control the genotype data using plink comm
 
 |  Command     |       Description        |
 |--------------|--------------------------|
-|  --geno      |                          |
-|  --mind      |                          |
-|  --maf       |                          |
-|  --hwe       |                          |
-|  --genome    |                          |
-|  --snps-only |                          |
-|  --extract   |                          |
-|  --recode A  |                          |
+|  --geno      |     Missingness per marker                     |
+|  --mind      |     Missingness per individual                     |
+|  --maf       |     Allele frequency                     |
+|  --hwe       |     Hardy-Weinberg equilibrium                 |
+|  --genome    |          Identity-by-descent                |
+|  --make-king-table |    Identity-by-descent (plink2.0)  |
+|  --snps-only |          Exclude indels                |
+|  --recode A  |          Recode to allelic dosage               |
 
 
 
