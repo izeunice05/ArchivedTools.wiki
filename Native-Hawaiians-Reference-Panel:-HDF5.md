@@ -6,11 +6,10 @@ Date: 8/21/2025
 
 ### Part I. Quality Control of Genotype Data
 
-TOPMed Imputed Data of randomly selected MEGA and GDA participants (n=500) was used to build this reference panel. 
+TOPMed imputed data of randomly selected MEGA and GDA participants (n=500) were used to build this reference panel. For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected.
 
-For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected.
 
-Following QCs/filterings were applied to Native Hawaiians data and the final variants/SNPs that were used to build the reference panel should be,
+Following QCs/filterings were applied and the final SNPs that were used to build the reference panel should be,
 
 a). Non-ambiguous HapMap3 SNPs 
 
@@ -25,7 +24,11 @@ e). Liftover from hg38 to hg19
 f). SNPs that are matching and alleles found in 1kg reference panel
 
 
+
+
 First, select the non-ambiguous HapMap3 SNPs (n=1297432) in Native Hawaiian TOPMed imputed data.
+
+
 
 ```
 bcftools view -i 'ID=@snps.txt' /project/elee4754_1222/bldinh/post_disk_failure/merged_imputed_vcfs/merged.megaandgda.imputed.chr$SLURM_ARRAY_TASK_ID.vcf.gz -o /project/elee4754_1222/LD_NH/filtered_vcf/filtered.chr$SLURM_ARRAY_TASK_ID.vcf.gz
