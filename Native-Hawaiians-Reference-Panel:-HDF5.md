@@ -93,7 +93,10 @@ cat *.bim > megagda.snps.hg38.txt
 
 ```
 
-Filter out the SNPs that are not found in the 1kg reference panel. And save them as the final reference SNPs for the Native Hawaiians. This is the list that are used to generate LD matrices and LD SNP list.
+
+Additional filtering was conducted. Only the SNPs that were intersecting across global/1kg reference panel, GWAS (POLY), and bim (POLY) files were kept and the list of matching common SNPs were saved. This is the final list of SNPs that will be used to build Native Hawaiian reference panel.
+
+
 
 ```
 setwd('E:/mec/data/reference_panel_poly/genetic_map_poly')
@@ -140,8 +143,8 @@ write.table(snp_final, "gwas_poly/filtered/filtered.snps.chr22.txt", row.names =
 ```
 
 
+Calculate LD matrices and extract LD matrices SNPs and their MAF information. 
 
-Additional filtering was conducted. Only the SNPs that were intersecting across global/1kg reference panel, GWAS (POLY), and bim (POLY) files were kept and the list of matching common SNPs were saved. See Part II for selecting these reference SNPs. This is the final list of SNPs that will be used to build Native Hawaiian reference panel.
 
 
 ```
@@ -149,13 +152,6 @@ Additional filtering was conducted. Only the SNPs that were intersecting across 
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID --make-bed --extract /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps/poly.referece.snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID
 
 
-```
-
-
-Calculate LD matrices and extract LD matrices SNPs and their MAF information. 
-
-
-```
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --chr $SLURM_ARRAY_TASK_ID --r --matrix --write-snplist --out /project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr$SLURM_ARRAY_TASK_ID
 
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --freq --out /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01/chr$SLURM_ARRAY_TASK_ID
