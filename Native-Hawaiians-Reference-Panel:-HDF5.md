@@ -75,6 +75,8 @@ plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARR
 
 
 a. Filter out alleles that are not found in 1kg reference panel 
+
+
 b. save the list of SNPs (this is the final list of reference SNPs that were used to generate LD matrices above)
 
 ```
