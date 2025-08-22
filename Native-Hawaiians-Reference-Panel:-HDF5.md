@@ -9,7 +9,7 @@ Date: 8/21/2025
 TOPMed imputed data of randomly selected MEGA and GDA participants (n=500) were used to build this reference panel. For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected.
 
 
-Following QCs/filterings were applied and the final SNPs that were used to build the reference panel should be,
+#Following QCs/filterings were applied and the final SNPs that were used to build the reference panel should be,
 
 a). Non-ambiguous HapMap3 SNPs 
 
