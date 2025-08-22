@@ -6,10 +6,11 @@ Date: 8/21/2025
 
 ### Part I. Quality Control of Genotype Data
 
-TOPMed imputed data of randomly selected MEGA and GDA participants (n=500) were used to build this reference panel. For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected.
+TOPMed imputed data of 500 randomly selected MEGA and GDA participants were used to build reference panel for Native Hawaiians to predict PGS. For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected (n=  ).
 
 
-#Following QCs/filterings were applied and the final SNPs that were used to build the reference panel should be,
+Following QCs/filtering were applied to select the final list of SNPs to be included in the reference panel. The final list of SNPs were,
+
 
 a). Non-ambiguous HapMap3 SNPs 
 
@@ -21,7 +22,7 @@ d). Biallelic (filtered multiallelic variants)
 
 e). Liftover from hg38 to hg19 
 
-f). SNPs that are matching and alleles found in 1kg reference panel
+f). Alleles found across all ancestral groups in 1kg reference panel and Native Hawaiians
 
 
 
@@ -36,7 +37,7 @@ bcftools view -i 'ID=@snps.txt' /project/elee4754_1222/bldinh/post_disk_failure/
 tabix /project2/elee4754_1222/reference_panel_poly/vcf_filtered/filtered.chr$SLURM_ARRAY_TASK_ID.vcf.gz
 ```
 
-Select the variants with high imputation accuracy, subset random 500 Native Hawaiians, filter multiallelic variants, filter variants with MAF < 0.01, clean VCF files.
+Filter out variants based on high imputation accuracy, multiallelic status, and MAF < 0.01, and clean the FORMAT and INFO field in VCF files.
 
 ```
 bcftools filter -i 'INFO/R2 > 0.8' /project2/elee4754_1222/reference_panel_poly/vcf_filtered/filtered.chr$SLURM_ARRAY_TASK_ID.vcf.gz -Oz -o /project2/elee4754_1222/reference_panel_poly/vcf_filtered/filtered.rsq.chr$SLURM_ARRAY_TASK_ID.vcf.gz
@@ -52,7 +53,9 @@ bcftools annotate -x FORMAT,INFO /project2/elee4754_1222/reference_panel_poly/vc
 bgzip /project2/elee4754_1222/reference_panel_poly/vcf_filtered/cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
 ```
 
-Since the 1kg reference panel is in hg19 and Native Hawaiian data is in hg38, LiftOver Native Hawaiian data to hg19 using CrossMap. Next, convert VCF which should be in hg19 to plink files to generate LD matrices.
+Since the 1kg reference panel is in hg19 and Native Hawaiian data is in hg38, LiftOver Native Hawaiian data to hg19 using CrossMap tool.
+
+
 
 ```
 CrossMap.py vcf hg38ToHg19.over.chain.gz /project2/elee4754_1222/reference_panel_poly/vcf_filtered/cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf.gz Homo_sapiens_assembly19.fasta /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
@@ -65,32 +68,14 @@ plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARR
 
 ```
 
-Additional filtering of the above variants. Some of them are still multiallelic ones and may not found in global/1kg reference panel. Select the SNPs intersecting between global/1kg reference panel, GWAS (POLY), and bim (POLY) and save the list of matching SNPs. See Part II for selecting these reference SNPs. This is the final list of SNPs that will be used to build Native Hawaiian reference panel.
 
-```
-
-plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID --make-bed --extract /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps/poly.referece.snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID
-
-
-```
-
-
-Calculate LD matrix and extract the list of LD matrix SNPs and their MAF information. 
-
-
-```
-plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --chr $SLURM_ARRAY_TASK_ID --r --matrix --write-snplist --out /project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr$SLURM_ARRAY_TASK_ID
-
-plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --freq --out /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01/chr$SLURM_ARRAY_TASK_ID
-
-```
 
 
 ### Part II. Prepare inputs for Part III
 
 
-a. Filter out alleles not present in 1kg reference panel 
-b. save the list of SNPs (this is the final list of reference SNPs that were used to generate LD matrix above)
+a. Filter out alleles that are not found in 1kg reference panel 
+b. save the list of SNPs (this is the final list of reference SNPs that were used to generate LD matrices above)
 
 ```
 This is the list of QCed SNPs in hg19,
@@ -148,10 +133,36 @@ head(snp_final)
 
 write.table(snp_final, "gwas_poly/filtered/filtered.snps.chr22.txt", row.names = FALSE, quote = FALSE, sep = "\t", col.names = FALSE)
 
+# concatenate all chromosomes and save the list as poly.referece.snps.txt
+
 ```
 
 
-After generating LD matrices and SNP lists, prepare inputs that will be used save reference panel in HDF5 format. For the LD SNP list, add chromosome and base position information.
+
+Additional filtering was conducted. Only the SNPs that were intersecting across global/1kg reference panel, GWAS (POLY), and bim (POLY) files were kept and the list of matching common SNPs were saved. See Part II for selecting these reference SNPs. This is the final list of SNPs that will be used to build Native Hawaiian reference panel.
+
+
+```
+
+plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID --make-bed --extract /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps/poly.referece.snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID
+
+
+```
+
+
+Calculate LD matrices and extract LD matrices SNPs and their MAF information. 
+
+
+```
+plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --chr $SLURM_ARRAY_TASK_ID --r --matrix --write-snplist --out /project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr$SLURM_ARRAY_TASK_ID
+
+plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --freq --out /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01/chr$SLURM_ARRAY_TASK_ID
+
+```
+
+
+
+For the HDF5 files, it requires LD matrices, LD matrices SNPs, and LD block data. For the LD SNPs list, add chromosome and base position information.
 
 
 ```
@@ -213,7 +224,7 @@ print("Processing complete.")
 ```
 
 
-Prepare ancestry specific reference panel.
+Now, prepare ancestry specific reference panel.
 
 
 ```
@@ -270,7 +281,7 @@ write.table(snp_all_final, "E:/mec/data/reference_panel_poly/genetic_map_poly/sn
 ```
 
 
-Add the Native Hawaiian MAF that were found in subset of 500 individuals to global reference panel.
+Add the Native Hawaiian reference panel to the global/1kg reference panel.
 
 ```
 
