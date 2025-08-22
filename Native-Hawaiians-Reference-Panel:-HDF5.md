@@ -56,7 +56,7 @@ Extra filtering in subset of 500 individuals,
 
 ```
 
-Additional filtering of alleles not found in the global reference panel. Intersect between the global reference panel, GWAS (POLY), and bim (POLY) and save the list of matching SNPs.
+Additional filtering of alleles not found in the global reference panel. Intersect between the global reference panel, GWAS (POLY), and bim (POLY) and save the list of matching SNPs. See Part II for selecting these reference SNPs
 
 ```
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID --make-bed --extract /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps/poly.referece.snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID
@@ -73,8 +73,164 @@ plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --freq --out /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01/chr$SLURM_ARRAY_TASK_ID
 
 ```
+### Part II. Prepare inputs for Part III
 
-### Part II. Save LD matrices into HDF5 format
+1). QC ld snps, bim, gwas
+2). Filter out alleles not present in ref 
+3). save the list of snps and concatenate them to extract and generate ld matrix and ld blocks
+
+```
+cd /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01 # qced data
+cat *.bim > sub500.maf.snps.hg19.txt
+
+cd /project/elee4754_1222/PRScsx/mec_data/genotype_target
+cat *.bim > megagda.snps.hg38.txt
+
+```
+
+
+```
+setwd('E:/mec/data/reference_panel_poly/genetic_map_poly')
+
+ref <- read.table('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/snpinfo_mult_1kg_hm3_original', header=T)
+snps19 <- read.table('snp_info/new/sub500.maf.snps.hg19.txt', header=F)
+snps38 <- read.table('snp_info/new/megagda.snps.hg38.txt', header=F)
+
+gwas <- read.table('gwas_poly/nh.gwas.chr22.txt', header=T)
+
+colnames(gwas) <- c('SNP', 'a1_gwas', 'a2_gwas','BETA', 'P' )
+
+#snps19 <- snps19[c(2,5,6)]
+#colnames(snps19) <- c('SNP', 'a1_hg19', 'a2_hg19')
+#head(snps19)
+
+#snps38 <- snps38[c(2,5,6)]
+#colnames(snps38) <- c('SNP', 'a1_hg38', 'a2_hg38')
+#head(snps38)
+
+commonsnps<- merge(snps19, snps38, by='SNP')
+ref_commonsnps <- merge(ref, commonsnps, by='SNP')
+ref_commonsnps_gwas <- merge(ref_commonsnps, gwas, by='SNP')
+head(ref_commonsnps_gwas)
+
+filter1<- dplyr::filter(ref_commonsnps_gwas, a1_hg19 == A1 | a1_hg19 == A2)
+filter2<- dplyr::filter(filter1,  a2_hg19 == A1 |  a2_hg19 == A2)
+
+filter3<- dplyr::filter(filter2, a1_hg38 == A1 | a1_hg38 == A2)
+filter4<- dplyr::filter(filter3, a2_hg38 == A1 | a2_hg38 == A2)
+
+filter5<- dplyr::filter(filter4, a1_gwas == A1 | a1_gwas == A2)
+filter6<- dplyr::filter(filter5, a2_gwas == A1 | a2_gwas == A2)
+
+#toselect <- c('SNP', 'a1_gwas', 'a2_gwas', 'BETA', 'P')
+toselect <- c('SNP')
+snp_final <- filter6[toselect] 
+head(snp_final)
+
+write.table(snp_final, "gwas_poly/filtered/filtered.snps.chr22.txt", row.names = FALSE, quote = FALSE, sep = "\t", col.names = FALSE)
+
+rm(commonsnps, ref_commonsnps, ref_commonsnps_gwas, filter1, filter2, filter3, filter4,filter5,filter6, gwas, 
+   snp_final, toselect)
+
+```
+
+```
+cd /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps
+cat *.txt > poly.referece.snps.txt
+### prepare ld snps input for the hdf5 files
+
+library(dplyr)
+setwd('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/ldmatrix')
+
+SNPs <- read.table('chr22.snplist', header=F)
+bim <- read.table('chr22.bim', header=F)
+
+colnames(SNPs) <- 'SNP_ID'
+colnames(bim) <- c('Chromosome', 'SNP_ID', 'base', 'Position', 'A1', 'A2')
+
+SNPs$index <- 1:nrow(SNPs)
+
+toselect_bim<- c('SNP_ID', 'Chromosome', 'Position')
+bim <- bim[toselect_bim] 
+
+head(SNPs)
+head(bim)
+
+unique_bim  <- bim  %>% distinct()
+
+snp_positions <- merge(SNPs, bim, by='SNP_ID')
+snp_positions <- snp_positions[order(snp_positions$index), ]
+head(snp_positions)
+
+toselect<- c('SNP_ID', 'Chromosome', 'Position')
+snp_positions <- snp_positions[toselect] 
+head(snp_positions)
+
+write.table(snp_positions, 'chr22.snplist.txt', quote = FALSE, sep = " ",row.names = FALSE)
+
+```
+
+```
+####iterate the above across all chromosomes ##
+
+library(dplyr) # For the pipe operator (%>%) and distinct() function
+
+setwd("E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/ldmatrix")
+
+snplist_files <- list.files(pattern = "\\.snplist$", full.names = TRUE)
+
+
+for (snplist_file in snplist_files) {
+  # Extract the base filename (e.g., 'chr1' from 'chr1.snplist')
+  base_name <- sub("\\.snplist$", "", basename(snplist_file))
+  
+  # Construct the corresponding .bim file name
+  bim_file <- paste0(base_name, ".bim")
+  
+  # Check if the corresponding .bim file exists
+  if (file.exists(bim_file)) {
+    # Read the .snplist and .bim files
+    SNPs <- read.table(snplist_file, header = FALSE)
+    bim <- read.table(bim_file, header = FALSE)
+    
+    # Assign column names
+    colnames(SNPs) <- 'SNP_ID'
+    colnames(bim) <- c('Chromosome', 'SNP_ID', 'base', 'Position', 'A1', 'A2')
+    
+    # Add an index column to SNPs
+    SNPs$index <- 1:nrow(SNPs)
+    
+    # Select relevant columns from bim
+    bim <- bim[, c('Chromosome', 'SNP_ID', 'Position')]
+    
+    # Ensure unique entries in bim
+    unique_bim <- bim %>% distinct()
+    
+    # Merge SNPs and unique_bim by SNP_ID
+    snp_positions <- merge(SNPs, unique_bim, by = 'SNP_ID')
+    
+    # Order by the original index
+    snp_positions <- snp_positions[order(snp_positions$index), ]
+    
+    # Select final columns for output
+    toselect <- c('SNP_ID', 'Chromosome', 'Position')
+    snp_positions <- snp_positions[, toselect]
+    
+    # Define the output filename
+    output_file <- paste0(base_name, ".snplist.txt")
+    
+    # Write the processed data to a new file
+    write.table(snp_positions, output_file, quote = FALSE, sep = " ", row.names = FALSE)
+  } else {
+    print(paste("Corresponding .bim file not found for:", snplist_file))
+  }
+}
+
+print("Processing complete.")
+
+```
+
+### Part III. Save LD matrices into HDF5 format
 
 
 ```
