@@ -230,6 +230,104 @@ print("Processing complete.")
 
 ```
 
+```
+cd /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01 ## concatenate maf from the 500 individuals after QC without header
+awk 'FNR > 1' *.frq > qced.sub500.maf.snps.hg19.txt
+
+
+library(strex)
+library(stringr)
+library(dplyr)
+
+setwd('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info')
+
+snp_poly <- read.table('new/qced.sub500.maf.snps.hg19.txt', header=F)
+snp_poly <- snp_poly[-6]
+colnames(snp_poly) <- c('CHR', 'SNP', 'A1_poly', 'A2_poly', 'MAF_poly')
+head(snp_poly)
+
+#print ("Row and Col positions of NA values")
+#which(is.na(snp_poly), arr.ind=TRUE)
+#str(snp_poly)
+
+snp_multi <- read.table('snpinfo_mult_1kg_hm3_original', header=T)
+snp_multi <- snp_multi[c(2:4,5)]
+head(snp_multi)
+
+snp_all <- merge(snp_multi, snp_poly, by='SNP')
+snp_all$nMAF_poly <- snp_all$MAF_poly
+head(snp_all)
+
+dissimilar_index <- function(dat) {
+  ind = with(dat, (A2 == A2_poly) | (is.na(A2) & is.na(A2_poly)))  
+  which(is.na(ind) | !ind)
+}
+
+
+eff_ref<- data.frame(dissimilar_index(snp_all))
+snp_all$nMAF_poly[c(eff_ref$dissimilar_index.snp_all.)]<-  1 - snp_all$nMAF_poly[c(eff_ref$dissimilar_index.snp_all.)]
+head(snp_all)
+
+select <- c( "CHR", "SNP", 'BP', "A1", "A2", 'nMAF_poly')
+snp_all <- snp_all[select]
+
+snp_all_final <- snp_all[order(snp_all$CHR, snp_all$BP), ]
+head(snp_all_final)
+
+colnames(snp_all_final) <- c( "CHR", "SNP", 'BP', "A1", "A2", 'MAF')
+
+snp_all_final$MAF <- sprintf("%.6f", snp_all_final$MAF)
+head(snp_all_final)
+
+write.table(snp_all_final, "E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/snpinfo_1kg_hm3_poly", row.names = FALSE, quote = FALSE, sep = "\t", col.names = TRUE)
+
+```
+
+```
+########### prepare global maf data
+
+setwd('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info')
+
+snp_poly <- read.table('snpinfo_1kg_hm3_poly', header=T)
+snp_poly <- snp_poly[c(2,6)]
+head(snp_poly)
+
+snp_multi <- read.table('snpinfo_mult_1kg_hm3_original', header=T)
+head(snp_multi)
+
+snp_all <- left_join(snp_multi, snp_poly, by='SNP')
+snp_all$MAF[is.na(snp_all$MAF)] <- 0
+head(snp_all)
+
+snp_all$FLP_POLY <- snp_all$FLP_SAS
+snp_all$FLP_POLY[snp_all$MAF <= 0.5] <- 1
+snp_all$FLP_POLY[snp_all$MAF == 0] <- 0
+snp_all$FLP_POLY[snp_all$MAF > 0.5] <- -1
+
+select <- c( "CHR", "SNP", "BP", "A1", "A2", "FRQ_AFR", "FRQ_AMR", "FRQ_EAS", "FRQ_EUR", 
+             "MAF", "FLP_AFR", "FLP_AMR","FLP_EAS", "FLP_EUR", "FLP_POLY")
+
+snp_all_final <- snp_all[select]
+snp_all_final_asc <- snp_all_final[order(snp_all_final$CHR, snp_all_final$BP), ]
+head(snp_all_final_asc)
+
+colnames(snp_all_final_asc) <- c( "CHR", "SNP", "BP", "A1", "A2", "FRQ_AFR", "FRQ_AMR", "FRQ_EAS", "FRQ_EUR", 
+                                  "FRQ_SAS", "FLP_AFR", "FLP_AMR","FLP_EAS", "FLP_EUR", "FLP_SAS")
+
+snp_all_final_asc$FRQ_AFR <- sprintf("%.6f", snp_all_final_asc$FRQ_AFR)
+snp_all_final_asc$FRQ_AMR <- sprintf("%.6f", snp_all_final_asc$FRQ_AMR)
+snp_all_final_asc$FRQ_EAS <- sprintf("%.6f", snp_all_final_asc$FRQ_EAS)
+snp_all_final_asc$FRQ_EUR <- sprintf("%.6f", snp_all_final_asc$FRQ_EUR)
+snp_all_final_asc$FRQ_SAS <- sprintf("%.6f", snp_all_final_asc$FRQ_SAS)
+
+write.table(snp_all_final_asc, "snpinfo_mult_1kg_hm3_poly", row.names = FALSE, quote = FALSE, sep = "\t", col.names = TRUE)
+
+
+```
+
+
+
+
 ### Part III. Save LD matrices into HDF5 format
 
 
