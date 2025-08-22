@@ -1,20 +1,26 @@
 Description: Reference Panel Building
+
 Author: Eunice Lee
+
 Date: 8/21/2025
 
 ### Part I. Quality Control of Genotype Data
 
-* Genotype: Subset of TOPMed Imputed Data for META and GDA participants (n=500) 
-* Filtering: 
-  1). Select non-ambiguous HapMap3 SNPs 
-  2). High quality or high imputation accuracy (imputation INFO >0.8)
-  3). Minor allele frequency >1%
-  4). Filter multiallelic variants
-  5). Liftover from hg38 to hg19 
-  6). Filter alleles not found in global reference
+TOPMed Imputed Data of randomly selected MEGA and GDA participants (n=500) was used to build this reference panel. 
+
+For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) reference genome were selected.
+
+Following QCs/filterings were applied to Native Hawaiians data and the final variants/SNPs that were used to build the reference panel should be,
+
+  a). Non-ambiguous HapMap3 SNPs 
+  b). Imputed with high accuracy (imputation INFO >0.8)
+  c). Minor allele frequency > 1%
+  d). Biallelic (filtered multiallelic variants)
+  e). Liftover from hg38 to hg19 
+  f). SNPs that are matching and alleles found in 1kg reference panel
 
 
-Select non-ambiguous HapMap3 SNPs first (n=1297432). 
+First, select the non-ambiguous HapMap3 SNPs (n=1297432) in Native Hawaiian TOPMed imputed data.
 
 ```
 bcftools view -i 'ID=@snps.txt' /project/elee4754_1222/bldinh/post_disk_failure/merged_imputed_vcfs/merged.megaandgda.imputed.chr$SLURM_ARRAY_TASK_ID.vcf.gz -o /project/elee4754_1222/LD_NH/filtered_vcf/filtered.chr$SLURM_ARRAY_TASK_ID.vcf.gz
@@ -38,34 +44,31 @@ bcftools annotate -x FORMAT,INFO /project2/elee4754_1222/reference_panel_poly/vc
 bgzip /project2/elee4754_1222/reference_panel_poly/vcf_filtered/cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
 ```
 
-LiftOver from hg38 to hg19 using CrossMap and convert VCF to plink files
+Since the 1kg reference panel is in hg19 and Native Hawaiian data is in hg38, LiftOver Native Hawaiian data to hg19 using CrossMap. Next, convert VCF which should be in hg19 to plink files to generate LD matrices.
 
 ```
-#CrossMap.py vcf hg38ToHg19.over.chain.gz /project2/elee4754_1222/reference_panel_poly/vcf_filtered/cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf.gz Homo_sapiens_assembly19.fasta /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
+CrossMap.py vcf hg38ToHg19.over.chain.gz /project2/elee4754_1222/reference_panel_poly/vcf_filtered/cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf.gz Homo_sapiens_assembly19.fasta /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
 
-#bgzip /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
+bgzip /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf
 
-#plink --vcf /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf.gz --make-bed --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARRAY_TASK_ID
-```
+plink --vcf /project2/elee4754_1222/reference_panel_poly/vcf_filtered/hg19.cleaned.filtered.rsq.500.biallelic.maf.chr$SLURM_ARRAY_TASK_ID.vcf.gz --make-bed --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARRAY_TASK_ID
 
-Extra filtering in subset of 500 individuals,
-```
-#plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARRAY_TASK_ID --make-bed --exclude /project/elee4754_1222/LD_NH/filtered_vcf/multiallelic_snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/snps_only/chr$SLURM_ARRAY_TASK_ID
-
-#plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/snps_only/chr$SLURM_ARRAY_TASK_ID --make-bed --maf 0.01 --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID
+plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/chr$SLURM_ARRAY_TASK_ID --make-bed --maf 0.01 --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID
 
 ```
 
-Additional filtering of alleles not found in the global reference panel. Intersect between the global reference panel, GWAS (POLY), and bim (POLY) and save the list of matching SNPs. See Part II for selecting these reference SNPs
+Additional filtering of the above variants. Some of them are still multiallelic ones and may not found in global/1kg reference panel. Select the SNPs intersecting between global/1kg reference panel, GWAS (POLY), and bim (POLY) and save the list of matching SNPs. See Part II for selecting these reference SNPs. This is the final list of SNPs that will be used to build Native Hawaiian reference panel.
 
 ```
+
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01/chr$SLURM_ARRAY_TASK_ID --make-bed --extract /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps/poly.referece.snps.txt --out /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID
 
+
 ```
 
 
-* Calculate LD matrix for each block using PLINK and extract the MAF information 
-* LD Blocks: predefined LD blocks of EAS population download from (http://bitbucket.org/nygcresearch/ldetect-data; AFR: 2,582 blocks; ASN: 1,445 blocks; EUR: 1,703 blocks)
+Calculate LD matrix and extract the list of LD matrix SNPs and their MAF information. 
+
 
 ```
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --chr $SLURM_ARRAY_TASK_ID --r --matrix --write-snplist --out /project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr$SLURM_ARRAY_TASK_ID
@@ -73,21 +76,29 @@ plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$
 plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$SLURM_ARRAY_TASK_ID --freq --out /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01/chr$SLURM_ARRAY_TASK_ID
 
 ```
+
+
 ### Part II. Prepare inputs for Part III
 
-1). QC ld snps, bim, gwas
-2). Filter out alleles not present in ref 
-3). save the list of snps and concatenate them to extract and generate ld matrix and ld blocks
+
+a. Filter out alleles not present in 1kg reference panel 
+b. save the list of SNPs (this is the final list of reference SNPs that were used to generate LD matrix above)
 
 ```
-cd /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01 # qced data
+This is the list of QCed SNPs in hg19,
+
+cd /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/maf0.01 
 cat *.bim > sub500.maf.snps.hg19.txt
+
+
+This is the list of Native Hawaiian SNPs in hg38,
 
 cd /project/elee4754_1222/PRScsx/mec_data/genotype_target
 cat *.bim > megagda.snps.hg38.txt
 
 ```
 
+Filter out the SNPs that are not found in the 1kg reference panel. And save them as the final reference SNPs for the Native Hawaiians. This is the list that are used to generate LD matrices and LD SNP list.
 
 ```
 setwd('E:/mec/data/reference_panel_poly/genetic_map_poly')
@@ -100,13 +111,13 @@ gwas <- read.table('gwas_poly/nh.gwas.chr22.txt', header=T)
 
 colnames(gwas) <- c('SNP', 'a1_gwas', 'a2_gwas','BETA', 'P' )
 
-#snps19 <- snps19[c(2,5,6)]
-#colnames(snps19) <- c('SNP', 'a1_hg19', 'a2_hg19')
-#head(snps19)
+snps19 <- snps19[c(2,5,6)]
+colnames(snps19) <- c('SNP', 'a1_hg19', 'a2_hg19')
+head(snps19)
 
-#snps38 <- snps38[c(2,5,6)]
-#colnames(snps38) <- c('SNP', 'a1_hg38', 'a2_hg38')
-#head(snps38)
+snps38 <- snps38[c(2,5,6)]
+colnames(snps38) <- c('SNP', 'a1_hg38', 'a2_hg38')
+head(snps38)
 
 commonsnps<- merge(snps19, snps38, by='SNP')
 ref_commonsnps <- merge(ref, commonsnps, by='SNP')
@@ -129,54 +140,17 @@ head(snp_final)
 
 write.table(snp_final, "gwas_poly/filtered/filtered.snps.chr22.txt", row.names = FALSE, quote = FALSE, sep = "\t", col.names = FALSE)
 
-rm(commonsnps, ref_commonsnps, ref_commonsnps_gwas, filter1, filter2, filter3, filter4,filter5,filter6, gwas, 
-   snp_final, toselect)
-
 ```
 
-```
-cd /project/elee4754_1222/LD_NH/filtered_vcf/ref_snps
-cat *.txt > poly.referece.snps.txt
-### prepare ld snps input for the hdf5 files
 
-library(dplyr)
-setwd('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/ldmatrix')
+After generating LD matrices and SNP lists, prepare inputs that will be used save reference panel in HDF5 format. For the LD SNP list, add chromosome and base position information.
 
-SNPs <- read.table('chr22.snplist', header=F)
-bim <- read.table('chr22.bim', header=F)
-
-colnames(SNPs) <- 'SNP_ID'
-colnames(bim) <- c('Chromosome', 'SNP_ID', 'base', 'Position', 'A1', 'A2')
-
-SNPs$index <- 1:nrow(SNPs)
-
-toselect_bim<- c('SNP_ID', 'Chromosome', 'Position')
-bim <- bim[toselect_bim] 
-
-head(SNPs)
-head(bim)
-
-unique_bim  <- bim  %>% distinct()
-
-snp_positions <- merge(SNPs, bim, by='SNP_ID')
-snp_positions <- snp_positions[order(snp_positions$index), ]
-head(snp_positions)
-
-toselect<- c('SNP_ID', 'Chromosome', 'Position')
-snp_positions <- snp_positions[toselect] 
-head(snp_positions)
-
-write.table(snp_positions, 'chr22.snplist.txt', quote = FALSE, sep = " ",row.names = FALSE)
 
 ```
-
-```
-####iterate the above across all chromosomes ##
 
 library(dplyr) # For the pipe operator (%>%) and distinct() function
 
 setwd("E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/ldmatrix")
-
 snplist_files <- list.files(pattern = "\\.snplist$", full.names = TRUE)
 
 
@@ -229,6 +203,10 @@ for (snplist_file in snplist_files) {
 print("Processing complete.")
 
 ```
+
+
+Prepare ancestry specific reference panel.
+
 
 ```
 cd /project/elee4754_1222/LD_NH/filtered_vcf/snps_only/sub500/maf0.01 ## concatenate maf from the 500 individuals after QC without header
@@ -283,8 +261,11 @@ write.table(snp_all_final, "E:/mec/data/reference_panel_poly/genetic_map_poly/sn
 
 ```
 
+
+Add the Native Hawaiian MAF that were found in subset of 500 individuals to global reference panel.
+
 ```
-########### prepare global maf data
+
 
 setwd('E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info')
 
@@ -328,8 +309,10 @@ write.table(snp_all_final_asc, "snpinfo_mult_1kg_hm3_poly", row.names = FALSE, q
 
 
 
+
 ### Part III. Save LD matrices into HDF5 format
 
+Use the predefined LD blocks of EAS population downloaded from (http://bitbucket.org/nygcresearch/ldetect-data; AFR: 2,582 blocks; ASN: 1,445 blocks; EUR: 1,703 blocks). 
 
 ```
 import h5py
