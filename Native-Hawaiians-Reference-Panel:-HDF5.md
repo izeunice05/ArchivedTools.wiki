@@ -12,12 +12,17 @@ For this reference panel, high quality biallelic common SNPs in hg19 (GRCh37) re
 
 Following QCs/filterings were applied to Native Hawaiians data and the final variants/SNPs that were used to build the reference panel should be,
 
-  a). Non-ambiguous HapMap3 SNPs 
-  b). Imputed with high accuracy (imputation INFO >0.8)
-  c). Minor allele frequency > 1%
-  d). Biallelic (filtered multiallelic variants)
-  e). Liftover from hg38 to hg19 
-  f). SNPs that are matching and alleles found in 1kg reference panel
+a). Non-ambiguous HapMap3 SNPs 
+
+b). Imputed with high accuracy (imputation INFO >0.8)
+
+c). Minor allele frequency > 1%
+
+d). Biallelic (filtered multiallelic variants)
+
+e). Liftover from hg38 to hg19 
+
+f). SNPs that are matching and alleles found in 1kg reference panel
 
 
 First, select the non-ambiguous HapMap3 SNPs (n=1297432) in Native Hawaiian TOPMed imputed data.
