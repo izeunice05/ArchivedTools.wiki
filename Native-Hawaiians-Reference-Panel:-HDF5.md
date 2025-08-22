@@ -77,5 +77,172 @@ plink --bfile /project/elee4754_1222/LD_NH/filtered_vcf/bfile_hg19/filtered/chr$
 ### Part II. Save LD matrices into HDF5 format
 
 
+```
+import h5py
+import pandas as pd
+import numpy as np
+import pdb
 
+print('starts ...')
 
+# File paths
+LD_MATRIX_FILE = '/project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr1.ld'
+SNP_LIST_FILE = '/project/elee4754_1222/LD_NH/filtered_vcf/ld_matrices/chr1.snplist.txt'
+LD_BLOCKS_FILE = '/project/elee4754_1222/LD_NH/filtered_vcf/ld_blocks/ldblks_1kg/fourier_ls-chr1.bed'
+HDF5_OUTPUT_FILE = '/project/elee4754_1222/LD_NH/ldblk_1kg_poly/ldblk_1kg_eas/ldblk_1kg_chr1.hdf5'
+
+# Load SNP positions and LD blocks (same as original)
+print("Loading SNP positions and LD blocks...")
+snp_positions = pd.read_csv(SNP_LIST_FILE, sep='\s+')
+ld_blocks_df = pd.read_csv(LD_BLOCKS_FILE, sep='\t', header=None, names=['chrom', 'start', 'end', 'block_id'])
+
+# Ensure SNP positions are sorted and indexed for efficient lookup (same as original)
+snp_positions['index'] = snp_positions.index
+snp_positions = snp_positions.set_index('SNP_ID')
+
+print(f"Total SNPs: {len(snp_positions)}")
+print(f"Total blocks: {len(ld_blocks_df)}")
+
+# NEW: Pre-process blocks to find SNPs in each block (to avoid repeated calculations)
+print("Pre-processing blocks to identify SNPs...")
+block_snp_mapping = {}
+for index, row in ld_blocks_df.iterrows():
+    chrom = row['chrom']
+    start = row['start']
+    end = row['end']
+    block_id = row['block_id']
+    
+    # Find SNPs within the current block (same logic as original)
+    block_snps = snp_positions[
+        (snp_positions['Chromosome'] == chrom) &
+        (snp_positions['Position'] >= start) &
+        (snp_positions['Position'] < end)
+    ]
+    
+    if not block_snps.empty:
+        # Store block information
+        snp_indices = np.array(block_snps['index'].tolist())
+        block_snp_mapping[block_id] = {
+            'snp_indices': snp_indices,
+            'snp_ids': block_snps.index.to_numpy(),
+            'n_snps': len(snp_indices)
+        }
+        print(f"Block {block_id}: {len(snp_indices)} SNPs")
+
+print(f"Found {len(block_snp_mapping)} blocks with SNPs")
+
+# NEW: Initialize block correlation matrices
+print("Initializing block correlation matrices...")
+block_matrices = {}
+for block_id, block_info in block_snp_mapping.items():
+    n_snps = block_info['n_snps']
+    block_matrices[block_id] = np.full((n_snps, n_snps), np.nan)
+
+# NEW: Process LD matrix in chunks instead of loading all at once
+CHUNK_SIZE = 2000  # Adjust based on your memory constraints
+total_snps = len(snp_positions)
+
+print(f"Processing LD matrix in chunks of {CHUNK_SIZE}...")
+
+for chunk_start in range(0, total_snps, CHUNK_SIZE):
+    chunk_end = min(chunk_start + CHUNK_SIZE, total_snps)
+    actual_chunk_size = chunk_end - chunk_start
+    
+    print(f"Processing chunk {chunk_start//CHUNK_SIZE + 1}: rows {chunk_start}-{chunk_end}")
+    
+    # Load current chunk of LD matrix
+    try:
+        ld_matrix_chunk = pd.read_csv(
+            LD_MATRIX_FILE, 
+            sep='\s+', 
+            header=None, 
+            skiprows=chunk_start if chunk_start > 0 else None,
+            nrows=actual_chunk_size
+        )
+        print(f"  Loaded chunk shape: {ld_matrix_chunk.shape}")
+    except Exception as e:
+        print(f"  Error loading chunk: {e}")
+        continue
+    
+    # Process each block for this chunk
+    for block_id, block_info in block_snp_mapping.items():
+        snp_indices = block_info['snp_indices']
+        
+        # Find which SNPs from this block are in the current chunk (as rows)
+        snps_in_chunk_mask = (snp_indices >= chunk_start) & (snp_indices < chunk_end)
+        
+        if not snps_in_chunk_mask.any():
+            continue  # No SNPs from this block in current chunk
+        
+        # Get the SNPs from this block that are in the current chunk
+        chunk_snp_indices = snp_indices[snps_in_chunk_mask]
+        chunk_relative_indices = chunk_snp_indices - chunk_start
+        
+        # Validate indices are within chunk bounds
+        if np.any(chunk_relative_indices >= ld_matrix_chunk.shape[0]) or np.any(chunk_relative_indices < 0):
+            print(f"  WARNING: Invalid indices for block {block_id}, skipping...")
+            continue
+        
+        print(f"  Block {block_id}: processing {len(chunk_snp_indices)} SNPs from this chunk")
+        
+        # Extract correlations for SNPs in this block
+        try:
+            # Get the rows for SNPs in this block that are in the current chunk
+            chunk_block_rows = ld_matrix_chunk.iloc[chunk_relative_indices, :]
+            
+            # Fill in the block correlation matrix
+            for i, global_row_idx in enumerate(chunk_snp_indices):
+                # Find the position of this SNP in the block
+                block_row_pos = np.where(snp_indices == global_row_idx)[0][0]
+                
+                # Get correlations with all SNPs in the block
+                for j, global_col_idx in enumerate(snp_indices):
+                    if global_col_idx < ld_matrix_chunk.shape[1]:  # Check column exists
+                        try:
+                            correlation_value = chunk_block_rows.iloc[i, global_col_idx]
+                            block_matrices[block_id][block_row_pos, j] = correlation_value
+                            
+                            # Fill symmetric position if different
+                            if block_row_pos != j:
+                                block_matrices[block_id][j, block_row_pos] = correlation_value
+                        except (IndexError, KeyError):
+                            # This correlation not available in current chunk
+                            continue
+                            
+        except Exception as e:
+            print(f"  Error processing block {block_id}: {e}")
+            continue
+
+# Save all block matrices to HDF5 (same structure as original)
+print("Saving block matrices to HDF5...")
+with h5py.File(HDF5_OUTPUT_FILE, 'w') as hf:
+    saved_blocks = 0
+    
+    for block_id, block_info in block_snp_mapping.items():
+        block_ld_matrix = block_matrices[block_id]
+        
+        # Check if we have any valid correlations (not all NaN)
+        if not np.all(np.isnan(block_ld_matrix)):
+            try:
+                # Create a group for the block and store the matrix (same as original)
+                group = hf.create_group(block_id)
+                group.create_dataset('ldblk', data=block_ld_matrix, compression='gzip', chunks=True, compression_opts=9)
+                group.create_dataset('snplist', data=np.array(block_info['snp_ids'], dtype='S'), compression='gzip', chunks=True, compression_opts=9)
+                
+                # Add some metadata about the block
+                group.attrs['n_snps'] = block_info['n_snps']
+                group.attrs['valid_correlations'] = np.sum(~np.isnan(block_ld_matrix))
+                
+                saved_blocks += 1
+                print(f"Saved block {block_id}: {block_info['n_snps']} SNPs")
+                
+            except Exception as e:
+                print(f"Error saving block {block_id}: {e}")
+        else:
+            print(f"Skipping block {block_id}: No valid correlations found")
+    
+    print(f"Successfully saved {saved_blocks} blocks out of {len(block_snp_mapping)} total blocks")
+
+print("Processing complete!")
+
+```
