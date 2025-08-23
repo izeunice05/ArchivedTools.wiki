@@ -290,7 +290,7 @@ write.table(snp_all_final, "E:/mec/data/reference_panel_poly/genetic_map_poly/sn
 
 
 
-Add the Native Hawaiian reference panel to the global/1kg reference panel.
+Add the Native Hawaiian SNP information to 1kg multiple ancestries SNP information table.
 
 ```
 
