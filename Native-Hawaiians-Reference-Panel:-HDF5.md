@@ -221,7 +221,15 @@ print("Processing complete.")
 ```
 
 
-Now, prepare ancestry specific reference panel.
+Put together SNP information for Native Hawaiians (Polynesian). These are the number of common SNPs included in EAS, EUR and Native Hawaiians reference panels:
+
+
+|     EAS    |     EUR   |    POLY  |  TOTAL  |
+|------------|-----------|----------|---------|
+|   1034119  |  1120697  |  1105447 | 1297432 |
+
+
+
 
 
 ```
@@ -276,6 +284,10 @@ head(snp_all_final)
 write.table(snp_all_final, "E:/mec/data/reference_panel_poly/genetic_map_poly/snp_info/snpinfo_1kg_hm3_poly", row.names = FALSE, quote = FALSE, sep = "\t", col.names = TRUE)
 
 ```
+
+
+
+
 
 
 Add the Native Hawaiian reference panel to the global/1kg reference panel.
